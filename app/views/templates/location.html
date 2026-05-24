@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diretório de Empresas</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+
+<div id="app" class="min-h-screen">
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+                💼 Diretório de Empresas
+            </h1>
+        </div>
+    </div>
+    
+    <div v-if="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mx-4 mt-4" v-text="error"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="mb-6">
+                        <button @click="getLocation" :disabled="loading" 
+                                class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
+                            <span v-if="loading" class="flex items-center justify-center">
+                                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Carregando...
+                            </span>
+                            <span v-else class="flex items-center justify-center">
+                                📍 Usar Minha Localização
+                            </span>
+                        </button>
+                        
+                        <select v-model="filtroCategoria" @change="loadEmpresas" 
+                                class="w-full mt-3 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Todas as Categorias</option>
+                            <option v-for="cat in categorias" :key="cat" :value="cat" v-text="cat"></option>
+                        </select>
+                        
+                        <button v-if="routeControl" @click="clearRoute" 
+                                class="w-full mt-3 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
+                            🗺️ Limpar Rota
+                        </button>
+                    </div>
+                    
+                    <div v-if="routeInfo" class="mb-4 p-3 bg-blue-50 rounded-lg">
+                        <h4 class="font-semibold text-blue-900 mb-2">🗺️ Informações da Rota</h4>
+                        <p class="text-sm text-blue-800">Distância: <span class="font-medium" v-text="routeInfo.distance"></span></p>
+                        <p class="text-sm text-blue-800">Tempo: <span class="font-medium" v-text="routeInfo.time"></span></p>
+                    </div>
+                    
+                    <div class="space-y-3 max-h-96 overflow-y-auto">
+                        <div v-if="empresas.length === 0" class="text-gray-500 text-center py-8">
+                            Carregando empresas...
+                        </div>
+                        <div v-for="empresa in empresas" :key="empresa.id" 
+                             @click="showRoute(empresa)"
+                             class="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition duration-200">
+                            <h3 class="font-semibold text-gray-900" v-text="empresa.nome"></h3>
+                            <p class="text-sm text-blue-600" v-text="empresa.categoria"></p>
+                            <p class="text-sm text-gray-600 mt-1" v-text="empresa.endereco"></p>
+                            <div v-if="userLocation && empresa.distancia" class="flex items-center mt-2 text-xs text-gray-500">
+                                📍 <span class="ml-1" v-text="(empresa.distancia * 111).toFixed(1) + 'km'"></span>
+                            </div>
+                            <div class="mt-2">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🗺️ Clique para ver rota</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="map" class="h-96 lg:h-[600px]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>
